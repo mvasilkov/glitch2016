@@ -16,3 +16,7 @@
 /// <reference path="pointer.ts" />
 /// <reference path="polyfill.d.ts" />
 /// <reference path="run.ts" />
+
+// 录制功能声明
+declare function initRecording(): void;
+

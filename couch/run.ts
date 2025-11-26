@@ -68,6 +68,7 @@ handleResize()
 initMainMenu()
 init()
 initBackground()
+initRecording()
 
 requestAnimationFrame(mainloop)
 paintBackground()
