@@ -10,8 +10,11 @@ const kForceDrag = 0.24
 let bodies = [] as Body[]
 let vertices = [] as Point[]
 let constraints = [] as Constraint[]
+let furnitures = [] as Furniture[]
 
 let draggingPoint: Point | null = null
+let selectedFurniture: Furniture | null = null
+let isDraggingFurniture: boolean = false
 
 const register0 = new Vec2
 const register1 = new Vec2
@@ -24,7 +27,19 @@ function mainloop() {
     context.clearRect(0, 0, cwidth, cheight)
 
     for (let p of vertices) {
-        p.integrate()
+        // Skip integrating furniture vertices to keep them static
+        if (!(p.parent instanceof Furniture)) {
+            p.integrate()
+        }
+    }
+
+    // Update and draw furnitures
+    for (let f of furnitures) {
+        f.boundingBox()
+    }
+
+    for (let f of furnitures) {
+        f.paint(context)
     }
 
     let addPieces = false
@@ -141,6 +156,15 @@ function mainloop() {
                 }
             }
         }
+
+        // Check collisions between pieces and furnitures
+        for (let i = 0; i < bodies.length; ++i) {
+            for (let j = 0; j < furnitures.length; ++j) {
+                if (sat(bodies[i], furnitures[j])) {
+                    resolve()
+                }
+            }
+        }
     }
 
     for (let b of bodies) {
@@ -209,3 +233,81 @@ function init() {
     new Piece(0.35 * cwidth, y)
     new Piece(0.65 * cwidth, y)
 }
+
+// Furniture management functions
+function addFurniture(type: string, x: number, y: number) {
+    if (furnitures.length >= 10) {
+        alert('已达到最大家具数量')
+        return
+    }
+
+    const furniture = new Furniture(type, x, y)
+    furnitures.push(furniture)
+    bodies.push(furniture)
+}
+
+function removeFurniture(furniture: Furniture) {
+    const index = furnitures.indexOf(furniture)
+    if (index > -1) {
+        furnitures.splice(index, 1)
+    }
+
+    const bodyIndex = bodies.indexOf(furniture)
+    if (bodyIndex > -1) {
+        bodies.splice(bodyIndex, 1)
+    }
+
+    // Remove associated vertices and constraints
+    vertices = vertices.filter(p => p.parent !== furniture)
+    constraints = constraints.filter(c => c.parent !== furniture)
+
+    if (selectedFurniture === furniture) {
+        selectedFurniture = null
+    }
+}
+
+function selectFurniture(furniture: Furniture) {
+    if (selectedFurniture) {
+        selectedFurniture.selected = false
+    }
+    selectedFurniture = furniture
+    selectedFurniture.selected = true
+}
+
+function deselectFurniture() {
+    if (selectedFurniture) {
+        selectedFurniture.selected = false
+        selectedFurniture = null
+    }
+}
+
+// Input handling for furniture
+window.addEventListener('keydown', (event) => {
+    if (!selectedFurniture) return
+
+    switch (event.key) {
+        case 'r':
+        case 'R':
+            selectedFurniture.rotate(Math.PI / 2)
+            break
+        case 'Delete':
+            removeFurniture(selectedFurniture)
+            break
+        case '+':
+        case '=':
+            selectedFurniture.scaleBy(1.1)
+            break
+        case '-':
+        case '_':
+            selectedFurniture.scaleBy(0.9)
+            break
+    }
+})
+
+window.addEventListener('wheel', (event) => {
+    if (!selectedFurniture) return
+
+    event.preventDefault()
+    const delta = event.deltaY > 0 ? -1 : 1
+    selectedFurniture.rotate(delta * Math.PI / 6) // 30 degrees
+})
