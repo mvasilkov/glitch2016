@@ -37,6 +37,7 @@ class AAudio {
         if (!this.on) return
 
         const sound: AASound = this.sounds[name]
+        if (!sound) return
 
         sound.pool[sound.tick].play()
         if (++sound.tick >= sound.count) {

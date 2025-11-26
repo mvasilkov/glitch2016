@@ -30,13 +30,24 @@
                     <input type=checkbox class=opt id=q checked><label for=q> High Quality</label>
                 </div>
             </div>
+            <div id=gameMode style=display:none>
+                <h1>Select Game Mode</h1>
+                <p>Choose a game mode to start playing:</p>
+                <div id=scoreMode>Score Attack</div>
+                <div id=endlessMode>Endless Mode</div>
+                <div id=timeMode>Time Attack</div>
+                <div id=backToHome>Back to Home</div>
+            </div>
+            <div id=modeInfo style=display:none>
+                <h1 id=modeTitle></h1>
+                <p id=modeDescription></p>
+                <div id=startGame>Start Game</div>
+                <div id=backToModeSelect>Back to Mode Select</div>
+            </div>
             <div id=end style=display:none>
-                <h1>You win</h1>
-                <p>
-                    <b>Let's party!</b><br>
-                    <small>Success is commemorated; failure merely remembered</small><br>
-                    Written for js13kGames–2016
-                </p>
+                <h1 id=endTitle>Game Over</h1>
+                <p id=endMessage></p>
+                <p id=endStats></p>
                 <div id=reset>PLAY AGAIN</div>
             </div>
         </div>

@@ -80,8 +80,22 @@ p {
     padding: 40px 120px;
 }
 
-#start:hover, #reset:hover {
+#start:hover, #reset:hover, #scoreMode:hover, #endlessMode:hover, #timeMode:hover, #backToHome:hover, #startGame:hover, #backToModeSelect:hover {
     background: #fff;
+}
+
+#scoreMode, #endlessMode, #timeMode, #backToHome, #startGame, #backToModeSelect {
+    background: #E1FF5F;
+    border-radius: 2px;
+    color: #202020;
+    cursor: pointer;
+    display: inline-block;
+    font-size: 48px;
+    font-weight: bold;
+    outline: 4px none;
+    outline-offset: 4px;
+    padding: 40px 120px;
+    margin: 20px 0;
 }
 
 @-webkit-keyframes blink {

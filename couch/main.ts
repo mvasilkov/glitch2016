@@ -18,10 +18,56 @@ const register1 = new Vec2
 
 const count: { [n: number]: number } = {}
 
+function drawGameInfo() {
+    context.save()
+    context.fillStyle = 'rgba(0, 0, 0, 0.5)'
+    context.fillRect(0, 0, cwidth, 80)
+    
+    context.fillStyle = '#fff'
+    context.font = 'bold 32px "Segoe UI", "Helvetica Neue", sans-serif'
+    
+    let x = 20
+    const y = 50
+    
+    // Draw game mode
+    if (currentGameMode !== null) {
+        const modeNames = ['Score Attack', 'Endless', 'Time Attack']
+        context.fillText(modeNames[currentGameMode], x, y)
+        x += context.measureText(modeNames[currentGameMode]).width + 40
+    }
+    
+    // Draw remaining time (if applicable)
+    if (timeLimit > 0) {
+        const remainingTime = getRemainingTime()
+        const minutes = Math.floor(remainingTime / 60)
+        const seconds = Math.floor(remainingTime % 60)
+        const timeText = `Time: ${minutes}:${seconds < 10 ? '0' + seconds : seconds}`
+        context.fillText(timeText, x, y)
+        x += context.measureText(timeText).width + 40
+    }
+    
+    // Draw score
+    context.fillText(`Score: ${score}`, x, y)
+    x += context.measureText(`Score: ${score}`).width + 40
+    
+    // Draw merge count (if applicable)
+    if (currentGameMode === 2) { // Time Attack
+        context.fillText(`Merges: ${mergeCount}`, x, y)
+    }
+    
+    context.restore()
+}
+
 //const numberOfCushions = 3
 
 function mainloop() {
     context.clearRect(0, 0, cwidth, cheight)
+
+    // Check if game is over
+    if (isGameOver()) {
+        gameover()
+        return
+    }
 
     for (let p of vertices) {
         p.integrate()
@@ -102,17 +148,59 @@ function mainloop() {
             }
 
             bodies.splice(index, 1)
-            bodies[i] = new Piece(x, y, b.n << 1, false)
+            bodies.splice(i, 1)
 
-            count[b.n] -= 2
+            --count[b.n]
+            --count[other.n]
 
-            aa.play('bip')
+            aa.play('combine')
 
-            addPieces = true
+            const newN = b.n + other.n
+            const newPiece = new Piece(x, y, newN, false)
 
-            if (b.n == 1024) {
-                gameover()
+            // Copy velocity from original pieces to new piece
+            const bVelocity = new Vec2()
+            const otherVelocity = new Vec2()
+            
+            // Calculate average velocity of all points in the body
+            for (let p of b.vertices) {
+                bVelocity.x += p.position.x - p.oldPosition.x
+                bVelocity.y += p.position.y - p.oldPosition.y
             }
+            bVelocity.x /= b.vertices.length
+            bVelocity.y /= b.vertices.length
+            
+            for (let p of other.vertices) {
+                otherVelocity.x += p.position.x - p.oldPosition.x
+                otherVelocity.y += p.position.y - p.oldPosition.y
+            }
+            otherVelocity.x /= other.vertices.length
+            otherVelocity.y /= other.vertices.length
+            
+            // Set velocity for new piece
+            const newVelocity = new Vec2()
+            newVelocity.x = 0.5 * (bVelocity.x + otherVelocity.x)
+            newVelocity.y = 0.5 * (bVelocity.y + otherVelocity.y)
+            
+            for (let p of newPiece.vertices) {
+                p.oldPosition.x = p.position.x - newVelocity.x
+                p.oldPosition.y = p.position.y - newVelocity.y
+            }
+
+            newPiece.boundingBox()
+            bodies.push(newPiece)
+
+            ++count[newN]
+
+            // Update score and merge count
+            score += newN
+            mergeCount++
+
+            if (newN == 2048) {
+                setTimeout(gameover, 1000)
+            }
+
+            --i
         }
     }
 
@@ -154,6 +242,9 @@ function mainloop() {
         context.strokeStyle = '#FFD600'
         context.stroke()
     }
+
+    // Draw game info at the top
+    drawGameInfo()
 
     requestAnimationFrame(mainloop)
 }
