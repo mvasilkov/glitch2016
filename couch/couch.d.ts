@@ -2,6 +2,7 @@
 /// <reference path="Body.ts" />
 /// <reference path="Constraint.ts" />
 /// <reference path="Cushion.ts" />
+/// <reference path="Furniture.ts" />
 /// <reference path="Piece.ts" />
 /// <reference path="Point.ts" />
 /// <reference path="StaticPoint.ts" />
